@@ -4,14 +4,13 @@ classDiagram
 direction LR
 
 
-%% %% Clientes
+%% Clientes (la contraseña la gestiona Supabase Auth, no se guarda aquí)
 class Cliente {
   +int IdCliente
   +string Nombre
   +string Apellidos
   +string Telefono
   +string Correo
-  +string Contrasena
   +bool Activo
 }
 
@@ -41,7 +40,7 @@ class Servicio {
   +string Nombre
   +string Descripcion
   +string Imagen
-  +float Precio
+  +decimal Precio
   +int DuracionMinutos
   +bool Activo
 }
@@ -53,7 +52,7 @@ class Cita {
   +int IdBarbero_FK
   +int IdServicio_FK
   +date Fecha
-  +string Hora
+  +time Hora
   +string Estado
   +string Observaciones
 }
@@ -62,9 +61,9 @@ class Cita {
 class Horario {
   +int IdHorario
   +int IdBarbero_FK
-  +string DiaSemana
-  +string HoraInicio
-  +string HoraFin
+  +int DiaSemana
+  +time HoraInicio
+  +time HoraFin
   +bool Disponible
 }
 
@@ -72,7 +71,7 @@ class Horario {
 class Pago {
   +int IdPago
   +int IdCita_FK
-  +float Monto
+  +decimal Monto
   +date FechaPago
   +string MetodoPago
   +string Estado

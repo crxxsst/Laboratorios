@@ -317,7 +317,8 @@ tbody tr:hover td { background: rgba(41, 113, 213, .12); }
 .logo {
     width: 100%;
     max-width: 440px;
-    height: 250px;
+    height: auto;
+    aspect-ratio: 1408 / 768;
     margin: 0 auto 6px;
     background: none;
     border: 0;
@@ -491,3 +492,17 @@ input[type=file]::file-selector-button:hover { background: var(--azul-vivo); }
         transition-duration: .01ms !important;
     }
 }
+/* ---------- Datos dinámicos (Supabase) ---------- */
+img.foto-barbero, img.foto-corte { object-fit: cover; display: block; }
+.miniatura { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; display: block; }
+.estado { margin-top: 10px; font-size: 14px; color: var(--azul-claro); }
+.estado.error { color: #ff6b70; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ---------- Botones de acciones en tablas ---------- */
+.acciones { display: flex; flex-wrap: wrap; gap: 4px; }
+button.mini { margin: 0; padding: 5px 10px; font-size: 13px; }
+#nav-cliente { color: var(--azul-claro); }
+
+/* El atributo hidden debe ganar siempre sobre cualquier display definido arriba */
+[hidden] { display: none !important; }

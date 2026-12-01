@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registro de Clientes</title>
+    <meta name="description" content="Barber Shop: reserva tu cita con el barbero y el corte que prefieras.">
+    <title>Barber Shop · Inicio</title>
     <link rel="stylesheet" href="estilos.css">
 </head>
 
@@ -25,7 +26,7 @@
 
             <!-- Presentación -->
             <div class="bienvenida">
-                <img src="Barber.jpeg" alt="Logo de la Barbería" class="logo" width="400" height="200">
+                <img src="Barber.jpeg" alt="Logo de la Barbería" class="logo" width="1408" height="768">
                 <h1>Barber Shop</h1>
                 <p class="lema">Tu estilo, afilado a la perfección.</p>
                 <ul class="ventajas">
@@ -45,7 +46,7 @@
             </div>
 
             <!-- Formulario de cliente -->
-            <form action="barberos.html" method="GET" class="registro-form">
+            <form action="barberos.html" id="form-cliente" class="registro-form">
                 <h2>Registro de Clientes</h2>
                 <p class="form-sub">Completa tus datos y reserva tu próxima cita.</p>
 
@@ -53,7 +54,7 @@
                     <label for="nombre">Nombre completo</label>
                     <div class="entrada">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
-                        <input type="text" id="nombre" name="nombre" placeholder="Ej: Juan Pérez Mora" autocomplete="name" required>
+                        <input type="text" id="nombre" placeholder="Ej: Juan Pérez Mora" autocomplete="name" required>
                     </div>
                 </div>
 
@@ -61,7 +62,7 @@
                     <label for="email">Correo electrónico</label>
                     <div class="entrada">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-                        <input type="email" id="email" name="email" placeholder="correo@ejemplo.com" autocomplete="email" required>
+                        <input type="email" id="email" placeholder="correo@ejemplo.com" autocomplete="email" required>
                     </div>
                 </div>
 
@@ -69,7 +70,7 @@
                     <label for="telefono">Número de teléfono</label>
                     <div class="entrada">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
-                        <input type="tel" id="telefono" name="telefono" placeholder="8888-8888" autocomplete="tel" required>
+                        <input type="tel" id="telefono" placeholder="8888-8888" pattern="[0-9]{4}-?[0-9]{4}" title="Formato: 8888-8888" inputmode="tel" autocomplete="tel" required>
                     </div>
                 </div>
 
@@ -77,7 +78,7 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>
                     Registrarme
                 </button>
-                <a href="barberos.html" class="cancelar">Cancelar</a>
+                <a href="barberos.html" class="cancelar">Continuar sin registrarme</a>
             </form>
 
         </section>
@@ -89,5 +90,49 @@
             <p><a class="admin-link" href="login.html">Acceso administradores</a></p>
         </div>
     </footer>
+        <script type="module">
+        import { getCliente, setCliente, borrarCliente } from "./js/cliente.js";
+
+        const $ = (id) => document.getElementById(id);
+        const form = $("form-cliente");
+        const previo = getCliente();
+
+        // Si ya está registrado: se muestran sus datos y el botón pasa a "Actualizar"
+        if (previo) {
+            $("nombre").value = previo.nombre;
+            $("email").value = previo.correo;
+            $("telefono").value = previo.telefono ?? "";
+            form.querySelector("h2").textContent = "Mis datos";
+            form.querySelector(".form-sub").textContent = "Ya estás registrado. Puedes actualizar tus datos o continuar.";
+            form.querySelector(".btn-registrar").lastChild.textContent = " Guardar y continuar";
+            const cont = form.querySelector(".cancelar");
+            cont.textContent = "Continuar sin cambios";
+            const nosoy = document.createElement("a");
+            nosoy.href = "#"; nosoy.className = "cancelar"; nosoy.textContent = "No soy yo (cerrar registro)";
+            nosoy.addEventListener("click", (e) => { e.preventDefault(); borrarCliente(); location.reload(); });
+            cont.after(nosoy);
+        }
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const cliente = {
+                nombre: $("nombre").value.trim(),
+                correo: $("email").value.trim(),
+                telefono: $("telefono").value.trim()
+            };
+            setCliente(cliente);   // primero en el navegador: nunca se pierde
+
+            // También se guarda en la base de datos (función registrar_cliente del paso 1)
+            try {
+                const { supabase } = await import("./supabase.js");
+                const { error } = await supabase.rpc("registrar_cliente", {
+                    p_nombre: cliente.nombre, p_correo: cliente.correo, p_telefono: cliente.telefono
+                });
+                if (error) console.warn("registrar_cliente:", error.message);
+            } catch (err) { console.warn(err); }
+
+            location.href = "barberos.html";
+        });
+    </script>
 </body>
 </html>

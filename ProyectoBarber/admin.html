@@ -5,22 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Administración</title>
     <link rel="stylesheet" href="estilos.css">
+    <!-- Oculto hasta comprobar la sesión -->
+    <style>body.verificando { visibility: hidden; }</style>
 </head>
-<body>
+<body class="verificando">
 
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow">
         <div class="container">
             <a class="navbar-brand" href="index.html">Barber Shop</a>
             <div class="navbar-nav ms-auto">
                 <a class="nav-link active" href="admin.html">Administración</a>
-                <a class="nav-link" href="index.html">Cerrar sesión</a>
+                <a class="nav-link" href="#" id="cerrar-sesion">Cerrar sesión</a>
             </div>
         </div>
     </nav>
 
     <header>
         <h1>Panel de Administración</h1>
-        <p>Agrega barberos, tipos de cortes, servicios y horarios</p>
+        <p>Agrega, edita y elimina barberos, tipos de cortes, servicios y horarios</p>
     </header>
 
     <main>
@@ -36,7 +38,7 @@
         <section class="panel" id="barberos">
             <div class="contenedor">
                 <h2>Agregar barbero</h2>
-                <form action="#" method="POST" enctype="multipart/form-data">
+                <form class="form-admin" data-tipo="barbero">
                     <div class="form-grid">
                         <div>
                             <label for="b-nombre">Nombre:</label>
@@ -60,16 +62,18 @@
                             <small class="ayuda">JPG, PNG o WEBP. Máximo 2 MB.</small>
                         </div>
                     </div>
-                    <button type="submit">Agregar barbero</button>
+                    <button type="submit" data-texto="Agregar barbero">Agregar barbero</button>
+                    <button type="button" class="secundario cancelar-edicion" hidden>Cancelar edición</button>
+                    <p class="estado" role="status"></p>
                 </form>
             </div>
             <div class="contenedor">
                 <h2>Barberos registrados</h2>
                 <div class="tabla-scroll">
                     <table>
-                        <thead><tr><th>Foto</th><th>Nombre</th><th>Especialidad</th><th>Teléfono</th></tr></thead>
-                        <tbody>
-                            <tr><td colspan="4" class="vacio">Aún no hay barberos registrados.</td></tr>
+                        <thead><tr><th>Foto</th><th>Nombre</th><th>Especialidad</th><th>Teléfono</th><th>Estado</th><th>Acciones</th></tr></thead>
+                        <tbody id="t-barberos">
+                            <tr><td colspan="6" class="vacio">Cargando…</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -80,23 +84,25 @@
         <section class="panel" id="categorias">
             <div class="contenedor">
                 <h2>Agregar tipo de corte</h2>
-                <form>
+                <form class="form-admin" data-tipo="categoria">
                     <label for="c-nombre">Nombre:</label>
                     <input type="text" id="c-nombre" name="nombre" placeholder="Ej: Cortes para hombre" required>
 
                     <label for="c-descripcion">Descripción:</label>
                     <textarea id="c-descripcion" name="descripcion"></textarea>
 
-                    <button type="submit">Agregar tipo de corte</button>
+                    <button type="submit" data-texto="Agregar tipo de corte">Agregar tipo de corte</button>
+                    <button type="button" class="secundario cancelar-edicion" hidden>Cancelar edición</button>
+                    <p class="estado" role="status"></p>
                 </form>
             </div>
             <div class="contenedor">
                 <h2>Tipos de cortes registrados</h2>
                 <div class="tabla-scroll">
                     <table>
-                        <thead><tr><th>Nombre</th><th>Descripción</th></tr></thead>
-                        <tbody>
-                            <tr><td colspan="2" class="vacio">Aún no hay tipos de cortes registrados.</td></tr>
+                        <thead><tr><th>Nombre</th><th>Descripción</th><th>Acciones</th></tr></thead>
+                        <tbody id="t-categorias">
+                            <tr><td colspan="3" class="vacio">Cargando…</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -107,7 +113,7 @@
         <section class="panel" id="servicios">
             <div class="contenedor">
                 <h2>Agregar servicio</h2>
-                <form action="#" method="POST" enctype="multipart/form-data">
+                <form class="form-admin" data-tipo="servicio">
                     <div class="form-grid">
                         <div>
                             <label for="s-nombre">Nombre:</label>
@@ -117,9 +123,6 @@
                             <label for="s-categoria">Tipo de corte:</label>
                             <select id="s-categoria" name="categoria" required>
                                 <option value="">Selecciona un tipo de corte</option>
-                                <option>Cortes para hombre</option>
-                                <option>Cortes para mujer</option>
-                                <option>Cortes para niños</option>
                             </select>
                         </div>
                         <div>
@@ -140,16 +143,18 @@
                             <small class="ayuda">JPG, PNG o WEBP. Máximo 2 MB.</small>
                         </div>
                     </div>
-                    <button type="submit">Agregar servicio</button>
+                    <button type="submit" data-texto="Agregar servicio">Agregar servicio</button>
+                    <button type="button" class="secundario cancelar-edicion" hidden>Cancelar edición</button>
+                    <p class="estado" role="status"></p>
                 </form>
             </div>
             <div class="contenedor">
                 <h2>Servicios registrados</h2>
                 <div class="tabla-scroll">
                     <table>
-                        <thead><tr><th>Imagen</th><th>Servicio</th><th>Tipo</th><th>Precio</th><th>Duración</th></tr></thead>
-                        <tbody>
-                            <tr><td colspan="5" class="vacio">Aún no hay servicios registrados.</td></tr>
+                        <thead><tr><th>Imagen</th><th>Servicio</th><th>Tipo</th><th>Precio</th><th>Duración</th><th>Estado</th><th>Acciones</th></tr></thead>
+                        <tbody id="t-servicios">
+                            <tr><td colspan="7" class="vacio">Cargando…</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -160,27 +165,25 @@
         <section class="panel" id="horarios">
             <div class="contenedor">
                 <h2>Agregar horario</h2>
-                <form>
+                <form class="form-admin" data-tipo="horario">
                     <div class="form-grid">
                         <div class="completo">
                             <label for="h-barbero">Barbero:</label>
                             <select id="h-barbero" name="barbero" required>
                                 <option value="">Selecciona un barbero</option>
-                                <option>Carlos Rodríguez</option>
-                                <option>Andrés Vargas</option>
-                                <option>Daniel Mora</option>
                             </select>
                         </div>
                         <div class="completo">
                             <label for="h-dia">Día de la semana:</label>
                             <select id="h-dia" name="dia" required>
-                                <option>Lunes</option>
-                                <option>Martes</option>
-                                <option>Miércoles</option>
-                                <option>Jueves</option>
-                                <option>Viernes</option>
-                                <option>Sábado</option>
-                                <option>Domingo</option>
+                                <option value="">Selecciona un día</option>
+                                <option value="0">Domingo</option>
+                                <option value="1">Lunes</option>
+                                <option value="2">Martes</option>
+                                <option value="3">Miércoles</option>
+                                <option value="4">Jueves</option>
+                                <option value="5">Viernes</option>
+                                <option value="6">Sábado</option>
                             </select>
                         </div>
                         <div>
@@ -192,16 +195,18 @@
                             <input type="time" id="h-fin" name="fin" required>
                         </div>
                     </div>
-                    <button type="submit">Agregar horario</button>
+                    <button type="submit" data-texto="Agregar horario">Agregar horario</button>
+                    <button type="button" class="secundario cancelar-edicion" hidden>Cancelar edición</button>
+                    <p class="estado" role="status"></p>
                 </form>
             </div>
             <div class="contenedor">
                 <h2>Horarios registrados</h2>
                 <div class="tabla-scroll">
                     <table>
-                        <thead><tr><th>Barbero</th><th>Día</th><th>Inicio</th><th>Fin</th></tr></thead>
-                        <tbody>
-                            <tr><td colspan="4" class="vacio">Aún no hay horarios registrados.</td></tr>
+                        <thead><tr><th>Barbero</th><th>Día</th><th>Inicio</th><th>Fin</th><th>Acciones</th></tr></thead>
+                        <tbody id="t-horarios">
+                            <tr><td colspan="5" class="vacio">Cargando…</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -217,5 +222,224 @@
     </footer>
 
 
+    <script type="module">
+        import { supabase, el, colones, nombreCompleto } from "./js/api.js";
+
+        // 1) Guardia de sesión (la protección REAL de los datos son las políticas RLS)
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) { location.replace("login.html"); throw new Error("sin sesión"); }
+        document.body.classList.remove("verificando");
+
+        document.getElementById("cerrar-sesion").addEventListener("click", async (e) => {
+            e.preventDefault();
+            await supabase.auth.signOut();
+            location.href = "index.html";
+        });
+
+        // ---------- utilidades ----------
+        const $ = (id) => document.getElementById(id);
+        const val = (id) => $(id).value.trim();
+        const poner = (id, v) => { $(id).value = v ?? ""; };
+        const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+        const MAX_BYTES = 2 * 1024 * 1024;
+        const EXT = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
+        const hhmm = (t) => t.slice(0, 5);
+        const formDe = (tipo) => document.querySelector(`.form-admin[data-tipo="${tipo}"]`);
+
+        function avisar(tipo, texto, error = false) {
+            const e = formDe(tipo).querySelector(".estado");
+            e.className = "estado" + (error ? " error" : "");
+            e.textContent = texto;
+        }
+        function boton(texto, fn, clase = "") {
+            const b = el("button", { type: "button", class: ("mini " + clase).trim(), text: texto });
+            b.addEventListener("click", fn);
+            return b;
+        }
+        function llenarTabla(tbodyId, filas, columnas) {
+            const tb = $(tbodyId);
+            if (!filas.length) {
+                tb.replaceChildren(el("tr", {}, el("td", { colspan: columnas, class: "vacio", text: "Aún no hay registros." })));
+                return;
+            }
+            tb.replaceChildren(...filas.map((celdas) => el("tr", {}, ...celdas.map((c) => el("td", {}, c instanceof Node ? c : String(c ?? ""))))));
+        }
+        const miniatura = (url) => (url ? el("img", { src: url, class: "miniatura", alt: "" }) : "—");
+        const opciones = (sel, texto, filas, valor, etiqueta) => {
+            const actual = sel.value;
+            sel.replaceChildren(new Option(texto, ""), ...filas.map((f) => new Option(etiqueta(f), f[valor])));
+            sel.value = actual;
+        };
+        const estadoTxt = (r) => (r.activo ? "Activo" : "Inactivo");
+
+        async function subirImagen(inputId, carpeta) {
+            const f = $(inputId).files[0];
+            if (!f) return null;
+            if (!EXT[f.type]) throw new Error("La imagen debe ser JPG, PNG o WEBP.");
+            if (f.size > MAX_BYTES) throw new Error("La imagen supera los 2 MB.");
+            const ruta = `${carpeta}/${crypto.randomUUID()}.${EXT[f.type]}`;
+            const { error } = await supabase.storage.from("imagenes").upload(ruta, f, { contentType: f.type });
+            if (error) throw new Error("No se pudo subir la imagen (¿existe el bucket «imagenes»?).");
+            return supabase.storage.from("imagenes").getPublicUrl(ruta).data.publicUrl;
+        }
+
+        // ---------- configuración por tipo ----------
+        const cfg = {
+            barbero: {
+                tabla: "barbero", pk: "id_barbero", toggle: true,
+                etiqueta: (r) => nombreCompleto(r),
+                llenar(r) { poner("b-nombre", r.nombre); poner("b-apellidos", r.apellidos); poner("b-especialidad", r.especialidad); poner("b-telefono", r.telefono); },
+                async datos() {
+                    const d = { nombre: val("b-nombre"), apellidos: val("b-apellidos"), especialidad: val("b-especialidad"), telefono: val("b-telefono") };
+                    const img = await subirImagen("b-foto", "barberos"); if (img) d.imagen = img; // al editar, sin archivo = conserva la actual
+                    return d;
+                },
+                bloqueo: "Tiene citas registradas. Usa «Desactivar» para ocultarlo sin perder el historial."
+            },
+            categoria: {
+                tabla: "categoria", pk: "id_categoria", toggle: false,
+                etiqueta: (r) => r.nombre,
+                llenar(r) { poner("c-nombre", r.nombre); poner("c-descripcion", r.descripcion); },
+                async datos() { return { nombre: val("c-nombre"), descripcion: val("c-descripcion") || null }; },
+                bloqueo: "Tiene servicios asociados. Elimina o cambia primero esos servicios."
+            },
+            servicio: {
+                tabla: "servicio", pk: "id_servicio", toggle: true,
+                etiqueta: (r) => r.nombre,
+                llenar(r) { poner("s-nombre", r.nombre); poner("s-categoria", r.id_categoria); poner("s-precio", r.precio); poner("s-duracion", r.duracion_minutos); poner("s-descripcion", r.descripcion); },
+                async datos() {
+                    const d = { id_categoria: Number(val("s-categoria")), nombre: val("s-nombre"), descripcion: val("s-descripcion") || null,
+                                precio: Number(val("s-precio")), duracion_minutos: Number(val("s-duracion")) };
+                    const img = await subirImagen("s-imagen", "cortes"); if (img) d.imagen = img;
+                    return d;
+                },
+                bloqueo: "Tiene citas registradas. Usa «Desactivar» para ocultarlo sin perder el historial."
+            },
+            horario: {
+                tabla: "horario", pk: "id_horario", toggle: false,
+                etiqueta: (r) => `${DIAS[r.dia_semana]} ${hhmm(r.hora_inicio)}–${hhmm(r.hora_fin)}`,
+                llenar(r) { poner("h-barbero", r.id_barbero); poner("h-dia", r.dia_semana); poner("h-inicio", hhmm(r.hora_inicio)); poner("h-fin", hhmm(r.hora_fin)); },
+                async datos(id) {
+                    const barbero = Number(val("h-barbero")), dia = Number(val("h-dia"));
+                    const ini = val("h-inicio"), fin = val("h-fin");
+                    if (fin <= ini) throw new Error("La hora de fin debe ser posterior a la de inicio.");
+                    const { data, error } = await supabase.from("horario").select("id_horario, hora_inicio, hora_fin").eq("id_barbero", barbero).eq("dia_semana", dia);
+                    if (error) throw error;
+                    if (data.some((h) => h.id_horario !== id && ini < hhmm(h.hora_fin) && fin > hhmm(h.hora_inicio)))
+                        throw new Error("Ese horario se solapa con otro ya registrado para el barbero.");
+                    return { id_barbero: barbero, dia_semana: dia, hora_inicio: ini, hora_fin: fin };
+                },
+                bloqueo: ""
+            }
+        };
+
+        // ---------- modo edición ----------
+        function salirEdicion(tipo) {
+            const f = formDe(tipo);
+            delete f.dataset.editId;
+            f.reset();
+            const b = f.querySelector("button[type=submit]");
+            b.textContent = b.dataset.texto;
+            f.querySelector(".cancelar-edicion").hidden = true;
+        }
+        function editar(tipo, fila) {
+            const f = formDe(tipo), c = cfg[tipo];
+            f.dataset.editId = fila[c.pk];
+            c.llenar(fila);
+            f.querySelector("button[type=submit]").textContent = "Guardar cambios";
+            f.querySelector(".cancelar-edicion").hidden = false;
+            const conImagen = f.querySelector("input[type=file]");
+            avisar(tipo, `Editando: ${c.etiqueta(fila)}.` + (conImagen ? " Deja la imagen vacía para conservar la actual." : ""));
+            f.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        document.querySelectorAll(".cancelar-edicion").forEach((b) =>
+            b.addEventListener("click", () => { const t = b.closest("form").dataset.tipo; salirEdicion(t); avisar(t, ""); }));
+
+        async function eliminar(tipo, fila) {
+            const c = cfg[tipo];
+            if (!confirm(`¿Eliminar «${c.etiqueta(fila)}»? Esta acción no se puede deshacer.`)) return;
+            const { data, error } = await supabase.from(c.tabla).delete().eq(c.pk, fila[c.pk]).select();
+            if (error) {
+                console.error(error);
+                avisar(tipo, error.code === "23503" ? `No se puede eliminar: ${c.bloqueo}` : "No se pudo eliminar.", true);
+                return;
+            }
+            if (!data.length) { avisar(tipo, "No se pudo eliminar (sin permisos o ya no existe).", true); return; }
+            if (formDe(tipo).dataset.editId == fila[c.pk]) salirEdicion(tipo);
+            avisar(tipo, "Eliminado correctamente.");
+            await recargar[tipo]();
+            if (tipo === "categoria" || tipo === "barbero") await Promise.all([cargarServicios(), cargarHorarios()]);
+        }
+        async function cambiarActivo(tipo, fila) {
+            const c = cfg[tipo];
+            const { data, error } = await supabase.from(c.tabla).update({ activo: !fila.activo }).eq(c.pk, fila[c.pk]).select();
+            if (error || !data.length) { avisar(tipo, "No se pudo cambiar el estado.", true); return; }
+            avisar(tipo, fila.activo ? "Desactivado: ya no se muestra al público." : "Activado: ya se muestra al público.");
+            await recargar[tipo]();
+        }
+        function acciones(tipo, fila) {
+            const bs = [boton("Editar", () => editar(tipo, fila))];
+            if (cfg[tipo].toggle) bs.push(boton(fila.activo ? "Desactivar" : "Activar", () => cambiarActivo(tipo, fila)));
+            bs.push(boton("Eliminar", () => eliminar(tipo, fila), "secundario"));
+            return el("div", { class: "acciones" }, ...bs);
+        }
+
+        // ---------- cargas ----------
+        async function cargarBarberos() {
+            const { data, error } = await supabase.from("barbero").select("*").order("nombre");
+            if (error) return console.error(error);
+            llenarTabla("t-barberos", data.map((b) => [miniatura(b.imagen), nombreCompleto(b), b.especialidad, b.telefono, estadoTxt(b), acciones("barbero", b)]), 6);
+            opciones($("h-barbero"), "Selecciona un barbero", data, "id_barbero", nombreCompleto);
+        }
+        async function cargarCategorias() {
+            const { data, error } = await supabase.from("categoria").select("*").order("nombre");
+            if (error) return console.error(error);
+            llenarTabla("t-categorias", data.map((c) => [c.nombre, c.descripcion, acciones("categoria", c)]), 3);
+            opciones($("s-categoria"), "Selecciona un tipo de corte", data, "id_categoria", (c) => c.nombre);
+        }
+        async function cargarServicios() {
+            const { data, error } = await supabase.from("servicio").select("*, categoria(nombre)").order("nombre");
+            if (error) return console.error(error);
+            llenarTabla("t-servicios", data.map((s) => [miniatura(s.imagen), s.nombre, s.categoria?.nombre, colones(s.precio), s.duracion_minutos + " min", estadoTxt(s), acciones("servicio", s)]), 7);
+        }
+        async function cargarHorarios() {
+            const { data, error } = await supabase.from("horario").select("*, barbero(nombre, apellidos)").order("id_barbero").order("dia_semana").order("hora_inicio");
+            if (error) return console.error(error);
+            llenarTabla("t-horarios", data.map((h) => [h.barbero ? nombreCompleto(h.barbero) : "—", DIAS[h.dia_semana], hhmm(h.hora_inicio), hhmm(h.hora_fin), acciones("horario", h)]), 5);
+        }
+        const recargar = { barbero: cargarBarberos, categoria: cargarCategorias, servicio: cargarServicios, horario: cargarHorarios };
+
+        // ---------- guardar (crear o actualizar) ----------
+        document.querySelectorAll(".form-admin").forEach((form) => {
+            const tipo = form.dataset.tipo, c = cfg[tipo];
+            const boton = form.querySelector("button[type=submit]");
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const id = form.dataset.editId ? Number(form.dataset.editId) : null;
+                avisar(tipo, "Guardando…"); boton.disabled = true;
+                try {
+                    const datos = await c.datos(id);
+                    if (id) {
+                        const { data, error } = await supabase.from(c.tabla).update(datos).eq(c.pk, id).select();
+                        if (error) throw error;
+                        if (!data.length) throw new Error("No se pudo actualizar (sin permisos o ya no existe).");
+                    } else {
+                        const { error } = await supabase.from(c.tabla).insert(datos);
+                        if (error) throw error;
+                    }
+                    salirEdicion(tipo);
+                    avisar(tipo, id ? "Cambios guardados." : "Guardado correctamente.");
+                    await recargar[tipo]();
+                    if (tipo === "categoria" || tipo === "barbero") await Promise.all([cargarServicios(), cargarHorarios()]);
+                } catch (err) {
+                    console.error(err);
+                    const propio = /^(La |Ese |No se pudo (subir|actualizar))/.test(err.message ?? "");
+                    avisar(tipo, propio ? err.message : "No se pudo guardar. Revisa los datos e inténtalo de nuevo.", true);
+                } finally { boton.disabled = false; }
+            });
+        });
+
+        await Promise.all([cargarBarberos(), cargarCategorias(), cargarServicios(), cargarHorarios()]);
+    </script>
 </body>
 </html>

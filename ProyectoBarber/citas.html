@@ -1,51 +1,165 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Barber Shop: reserva tu cita con el barbero y el corte que prefieras.">
     <title>Agendar Cita</title>
     <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
 
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">Barber Shop</a>
+            <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="index.html">Inicio</a>
+            <a class="nav-link" href="barberos.html">Barberos</a>
+            <a class="nav-link" href="servicios.html">Servicios</a>
+            <a class="nav-link active" href="citas.html" aria-current="page">Citas</a>
+            </div>
+        </div>
+    </nav>
+
     <header>
         <h1>Reserva tu cita</h1>
+        <p id="c-cliente"></p>
     </header>
 
     <main>
-        <form action="index.html">
-            <label>Fecha de la cita:</label>
-            <input type="date" name="fecha" required>
+        <form id="form-cita">
+            <p>Barbero: <strong id="c-barbero">…</strong></p>
+            <p>Servicio: <strong id="c-servicio">…</strong></p>
+            <p>Total: <strong id="c-total">…</strong></p>
+            <p id="c-falta" class="ayuda" hidden>
+                Falta elegir <a href="barberos.html">barbero</a> y servicio para poder reservar.
+            </p>
+            <p id="c-sin-cliente" class="ayuda" hidden>
+                Necesitamos tus datos: <a href="index.html">regístrate aquí</a> primero.
+            </p>
 
-            <label>Hora:</label>
-            <select name="hora" required>
-                <option value="">Selecciona una hora</option>
-                <option>09:00</option>
-                <option>10:00</option>
-                <option>11:00</option>
-                <option>14:00</option>
-                <option>15:00</option>
-                <option>16:00</option>
+            <label for="fecha">Fecha de la cita:</label>
+            <input type="date" id="fecha" required>
+
+            <label for="hora">Hora:</label>
+            <select id="hora" required disabled>
+                <option value="">Elige primero una fecha</option>
             </select>
 
-            <label>Método de pago previsto:</label>
-            <select name="pago">
+            <label for="pago">Método de pago previsto:</label>
+            <select id="pago">
                 <option>Efectivo</option>
                 <option>Tarjeta</option>
             </select>
 
-            <p>Servicio seleccionado: Corte clásico</p>
-            <p>Total: ₡4.000</p>
+            <label for="obs">Observaciones (opcional):</label>
+            <textarea id="obs" maxlength="300"></textarea>
 
-            <button type="submit">Confirmar cita</button>
-            <a href="servicios.html">
-                <button type="button" class="secundario">
-                    Cancelar
-                </button>
-            </a>
+            <button type="submit" id="c-enviar" disabled>Confirmar cita</button>
+            <a href="servicios.html" id="c-cancelar" class="secundario">Cancelar</a>
+            <p id="c-resultado" class="estado" role="status"></p>
         </form>
     </main>
 
+    <footer>
+        <div class="footer-content">
+            <p>Barber Shop. Sistema de Citas.</p>
+            <p><a class="admin-link" href="login.html">Acceso administradores</a></p>
+        </div>
+    </footer>
+    <script type="module">
+        import { supabase, colones, nombreCompleto, barberoId, servicioId, conSeleccion, getCliente } from "./js/api.js";
+
+        const $ = (id) => document.getElementById(id);
+        $("c-cancelar").href = conSeleccion("servicios.html");
+
+        const cliente = getCliente();
+        if (cliente?.nombre) $("c-cliente").textContent = "Cliente: " + cliente.nombre;
+
+        const [rb, rs] = await Promise.all([
+            barberoId ? supabase.from("barbero").select("nombre, apellidos").eq("id_barbero", barberoId).eq("activo", true).maybeSingle() : { data: null },
+            servicioId ? supabase.from("servicio").select("nombre, precio, duracion_minutos").eq("id_servicio", servicioId).eq("activo", true).maybeSingle() : { data: null }
+        ]);
+        const barbero = rb.data, servicio = rs.data;
+
+        $("c-barbero").textContent = barbero ? nombreCompleto(barbero) : "— sin elegir —";
+        $("c-servicio").textContent = servicio ? servicio.nombre : "— sin elegir —";
+        $("c-total").textContent = servicio ? colones(servicio.precio) : "—";
+        $("c-falta").hidden = !!(barbero && servicio);
+        $("c-sin-cliente").hidden = !!cliente;
+        const puedeReservar = !!(barbero && servicio && cliente);
+
+        // Fecha mínima: hoy (hora local)
+        const hoy = new Date();
+        const aISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        $("fecha").min = aISO(hoy);
+        if (!puedeReservar) $("fecha").disabled = true;
+
+        const aMin = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+        const aHHMM = (min) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+
+        // Genera las horas libres: horario del barbero ese día, en bloques de la duración del servicio,
+        // sin las horas ya reservadas y sin horas que ya pasaron si la fecha es hoy.
+        async function cargarHoras() {
+            const sel = $("hora"), fecha = $("fecha").value;
+            $("c-enviar").disabled = true;
+            if (!fecha) return;
+            sel.disabled = true;
+            sel.replaceChildren(new Option("Buscando horas…", ""));
+
+            const [y, m, d] = fecha.split("-").map(Number);
+            const dia = new Date(y, m - 1, d).getDay(); // 0 = domingo, igual que dia_semana
+
+            const [h, o] = await Promise.all([
+                supabase.from("horario").select("hora_inicio, hora_fin").eq("id_barbero", barberoId).eq("dia_semana", dia).eq("disponible", true),
+                supabase.rpc("horas_ocupadas", { p_barbero: barberoId, p_fecha: fecha })
+            ]);
+            if (h.error || o.error) { sel.replaceChildren(new Option("Error al cargar horas", "")); return; }
+
+            const ocupadas = new Set((o.data ?? []).map((r) => r.hora.slice(0, 5)));
+            const ahora = fecha === aISO(new Date()) ? new Date().getHours() * 60 + new Date().getMinutes() : -1;
+            const paso = servicio.duracion_minutos;
+            const horas = [];
+            for (const r of h.data) {
+                for (let t = aMin(r.hora_inicio); t + paso <= aMin(r.hora_fin); t += paso) {
+                    const hh = aHHMM(t);
+                    if (!ocupadas.has(hh) && t > ahora && !horas.includes(hh)) horas.push(hh);
+                }
+            }
+            horas.sort();
+
+            if (!horas.length) { sel.replaceChildren(new Option("Sin horas disponibles ese día", "")); return; }
+            sel.replaceChildren(new Option("Selecciona una hora", ""), ...horas.map((x) => new Option(x, x)));
+            sel.disabled = false;
+        }
+        $("fecha").addEventListener("change", cargarHoras);
+        $("hora").addEventListener("change", () => { $("c-enviar").disabled = !($("hora").value && puedeReservar); });
+
+        $("form-cita").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const res = $("c-resultado");
+            res.className = "estado";
+            res.textContent = "Reservando…";
+            $("c-enviar").disabled = true;
+
+            const { error } = await supabase.rpc("reservar_cita", {
+                p_nombre: cliente.nombre, p_correo: cliente.correo, p_telefono: cliente.telefono,
+                p_barbero: barberoId, p_servicio: servicioId,
+                p_fecha: $("fecha").value, p_hora: $("hora").value,
+                p_obs: $("obs").value.trim() || null
+            });
+
+            if (error) {
+                res.className = "estado error";
+                res.textContent = error.code === "23505"
+                    ? "Esa hora acaba de ser reservada por otra persona. Elige otra."
+                    : "No se pudo reservar la cita. Intenta de nuevo.";
+                await cargarHoras();
+                return;
+            }
+            res.textContent = `¡Cita confirmada para el ${$("fecha").value} a las ${$("hora").value} con ${nombreCompleto(barbero)}!`;
+            $("form-cita").querySelectorAll("input, select, textarea, button").forEach((x) => (x.disabled = true));
+        });
+    </script>
 </body>
 </html>

@@ -1,94 +1,82 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Barber Shop: reserva tu cita con el barbero y el corte que prefieras.">
     <title>Catálogo de Servicios</title>
     <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
 
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow">
-    <div class="container">
-        <a class="navbar-brand" href="index.html">Barber Shop</a>
-        <div class="navbar-nav ms-auto">
-            <a class="nav-link active" href="index.html">Inicio</a>
+        <div class="container">
+            <a class="navbar-brand" href="index.html">Barber Shop</a>
+            <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="index.html">Inicio</a>
             <a class="nav-link" href="barberos.html">Barberos</a>
-            <a class="nav-link" href="servicios.html">Servicios</a>
+            <a class="nav-link active" href="servicios.html" aria-current="page">Servicios</a>
             <a class="nav-link" href="citas.html">Citas</a>
+            </div>
         </div>
-    </div>
-    </nav>  
+    </nav>
 
     <header>
         <h1>Nuestros Servicios</h1>
         <p>Encuentra el estilo ideal para ti</p>
-
-        
+        <p id="barbero-elegido"></p>
     </header>
 
-
-    <main>
-        <h2>Cortes para hombre</h2>
-        <section class="tarjetas">
-            <article class="tarjeta">
-                <!-- Con imagen real: <img src="imagenes/cortes/nombre.jpg" class="foto-corte" alt="Nombre del corte"> -->
-                <div class="foto-corte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></div>
-                <h3>Corte clásico</h3>
-                <p>Un corte tradicional y elegante.</p>
-                <p>Precio: ₡4.000</p>
-                <p>Duración: 30 minutos</p>
-                <a href="detalle.html">
-                    <button>Ver detalles</button>
-                </a>
-            </article>
-
-            <article class="tarjeta">
-                <!-- Con imagen real: <img src="imagenes/cortes/nombre.jpg" class="foto-corte" alt="Nombre del corte"> -->
-                <div class="foto-corte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></div>
-                <h3>Degradado</h3>
-                <p>Corte moderno con transiciones.</p>
-                <p>Precio: ₡5.000</p>
-                <p>Duración: 40 minutos</p>
-                <a href="detalle.html">
-                    <button>Ver detalles</button>
-                </a>
-            </article>
-        </section>
-
-        <h2>Cortes para mujer</h2>
-        <section class="tarjetas">
-            <article class="tarjeta">
-                <!-- Con imagen real: <img src="imagenes/cortes/nombre.jpg" class="foto-corte" alt="Nombre del corte"> -->
-                <div class="foto-corte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></div>
-                <h3>Corte de cabello</h3>
-                <p>Corte personalizado según tu estilo.</p>
-                <p>Precio: ₡6.000</p>
-                <p>Duración: 45 minutos</p>
-                <a href="detalle.html">
-                    <button>Ver detalles</button>
-                </a>
-            </article>
-        </section>
-
-        <h2>Cortes para niños</h2>
-        <section class="tarjetas">
-            <article class="tarjeta">
-                <!-- Con imagen real: <img src="imagenes/cortes/nombre.jpg" class="foto-corte" alt="Nombre del corte"> -->
-                <div class="foto-corte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></div>
-                <h3>Corte infantil</h3>
-                <p>Un corte cómodo para los más pequeños.</p>
-                <p>Precio: ₡3.000</p>
-                <p>Duración: 25 minutos</p>
-                <a href="detalle.html">
-                    <button>Ver detalles</button>
-                </a>
-            </article>
-        </section>
-
-        <a href="barberos.html">Regresar a los barberos</a>
+    <main id="catalogo" aria-live="polite">
+        <p class="vacio">Cargando servicios…</p>
     </main>
 
+    <footer>
+        <div class="footer-content">
+            <p>Barber Shop. Sistema de Citas.</p>
+            <p><a class="admin-link" href="login.html">Acceso administradores</a></p>
+        </div>
+    </footer>
+    <script type="module">
+        import { supabase, el, foto, colones, nombreCompleto, mensaje, barberoId, conSeleccion } from "./js/api.js";
+
+        const catalogo = document.getElementById("catalogo");
+
+        if (barberoId) {
+            const { data: b } = await supabase.from("barbero").select("nombre, apellidos").eq("id_barbero", barberoId).maybeSingle();
+            document.getElementById("barbero-elegido").textContent = b ? "Barbero elegido: " + nombreCompleto(b) : "";
+        }
+
+        const { data, error } = await supabase
+            .from("servicio")
+            .select("id_servicio, nombre, descripcion, imagen, precio, duracion_minutos, categoria(nombre)")
+            .eq("activo", true)
+            .order("nombre");
+
+        if (error) mensaje(catalogo, "No se pudieron cargar los servicios. Intenta de nuevo más tarde.");
+        else if (!data.length) mensaje(catalogo, "Aún no hay servicios disponibles.");
+        else {
+            const porCategoria = new Map();
+            for (const s of data) {
+                const c = s.categoria?.nombre ?? "Otros";
+                if (!porCategoria.has(c)) porCategoria.set(c, []);
+                porCategoria.get(c).push(s);
+            }
+            const bloques = [];
+            for (const [cat, servicios] of porCategoria) {
+                bloques.push(el("h2", { text: cat }));
+                bloques.push(el("section", { class: "tarjetas" }, ...servicios.map((s) => el("article", { class: "tarjeta" },
+                    foto(s.imagen, "corte", s.nombre),
+                    el("h3", { text: s.nombre }),
+                    el("p", { text: s.descripcion || "" }),
+                    el("p", { text: "Precio: " + colones(s.precio) }),
+                    el("p", { text: "Duración: " + s.duracion_minutos + " minutos" }),
+                    el("a", { href: conSeleccion("detalle.html", { servicio: s.id_servicio }), text: "Ver detalles" })
+                ))));
+            }
+            bloques.push(el("a", { href: "barberos.html", text: "Regresar a los barberos" }));
+            catalogo.replaceChildren(...bloques);
+        }
+    </script>
 </body>
 </html>

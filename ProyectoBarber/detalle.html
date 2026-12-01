@@ -1,32 +1,76 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Corte clásico</title>
+    <meta name="description" content="Barber Shop: reserva tu cita con el barbero y el corte que prefieras.">
+    <title>Detalle del servicio</title>
     <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
 
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">Barber Shop</a>
+            <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="index.html">Inicio</a>
+            <a class="nav-link" href="barberos.html">Barberos</a>
+            <a class="nav-link active" href="servicios.html" aria-current="page">Servicios</a>
+            <a class="nav-link" href="citas.html">Citas</a>
+            </div>
+        </div>
+    </nav>
+
     <header>
-        <h1>BARBER SHOP</h1>
-        <p>Detalle del servicio</p>
+        <h1 id="d-titulo">Detalle del servicio</h1>
+        <p id="barbero-elegido"></p>
     </header>
 
     <main class="contenedor">
-        <h2>Corte clásico</h2>
+        <p id="d-descripcion">Cargando…</p>
+        <p><strong>Tipo:</strong> <span id="d-categoria"></span></p>
+        <p><strong>Precio:</strong> <span id="d-precio"></span></p>
+        <p><strong>Duración:</strong> <span id="d-duracion"></span></p>
 
-        <p>Un corte tradicional y elegante para cualquier ocasión.</p>
-
-        <p><strong>Precio:</strong> ₡4.000</p>
-        <p><strong>Duración:</strong> 30 minutos</p>
-
-        <a href="citas.html">Agendar cita</a>
-        <a href="servicios.html">Volver al catálogo</a>
+        <a id="d-agendar" href="citas.html" hidden>Agendar cita</a>
+        <a id="d-volver" href="servicios.html">Volver al catálogo</a>
     </main>
 
+    <footer>
+        <div class="footer-content">
+            <p>Barber Shop. Sistema de Citas.</p>
+            <p><a class="admin-link" href="login.html">Acceso administradores</a></p>
+        </div>
+    </footer>
+    <script type="module">
+        import { supabase, colones, nombreCompleto, servicioId, barberoId, conSeleccion } from "./js/api.js";
+
+        const $ = (id) => document.getElementById(id);
+        $("d-agendar").href = conSeleccion("citas.html");
+        $("d-volver").href = conSeleccion("servicios.html");
+
+        if (barberoId) {
+            const { data: b } = await supabase.from("barbero").select("nombre, apellidos").eq("id_barbero", barberoId).maybeSingle();
+            $("barbero-elegido").textContent = b ? "Barbero elegido: " + nombreCompleto(b) : "";
+        }
+
+        const { data: s, error } = servicioId
+            ? await supabase.from("servicio").select("nombre, descripcion, precio, duracion_minutos, categoria(nombre)")
+                .eq("id_servicio", servicioId).eq("activo", true).maybeSingle()
+            : { data: null, error: null };
+
+        if (!s) {
+            $("d-titulo").textContent = "Servicio no encontrado";
+            $("d-descripcion").textContent = error ? "No se pudo cargar el servicio." : "Elige un servicio desde el catálogo.";
+        } else {
+            document.title = s.nombre;
+            $("d-titulo").textContent = s.nombre;
+            $("d-descripcion").textContent = s.descripcion || "";
+            $("d-categoria").textContent = s.categoria?.nombre ?? "—";
+            $("d-precio").textContent = colones(s.precio);
+            $("d-duracion").textContent = s.duracion_minutos + " minutos";
+            $("d-agendar").hidden = false;
+        }
+    </script>
 </body>
 </html>
-
-
