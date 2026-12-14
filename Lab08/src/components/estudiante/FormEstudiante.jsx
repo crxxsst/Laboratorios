@@ -1,12 +1,4 @@
-function FormEstudiante() {
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setEstudianteForm((prevEstudiante) => ({
-      ...prevEstudiante,
-      [name]: value,
-    }));
-  };
-
+function FormEstudiante({ form, handleChange, handleSubmit, handleCancel }) {
   return (
     <div>
       <h2>{form.id ? "Editar estudiante" : "Agregar estudiante"}</h2>
@@ -60,36 +52,6 @@ function FormEstudiante() {
           </button>
         </div>
       </form>
-
-      <hr />
-
-      <h2>Consulta de estudiantes</h2>
-
-      <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
-        <input
-          type="text"
-          placeholder="Buscar por nombre o apellido"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-
-        <button onClick={handleSearch} className="btn btn-primary">
-          Buscar
-        </button>
-        <button onClick={handleClearSearch} className="btn btn-secondary">
-          Limpiar
-        </button>
-      </div>
-
-      {loading ? (
-        <p>Cargando estudiantes...</p>
-      ) : (
-        <TablaEstudiante
-          students={students}
-          handleEdit={handleEdit}
-          handleDelete={handleDelete}
-        />
-      )}
     </div>
   );
 }

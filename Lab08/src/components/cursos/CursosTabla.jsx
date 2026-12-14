@@ -9,7 +9,7 @@ function CursosTabla({ courses, handleEdit, handleDelete }) {
       >
         <thead>
           <tr>
-            <th>ID</th>
+            <th>Código</th>
             <th>Nombre</th>
             <th>Créditos</th>
             <th>Acciones</th>
@@ -23,7 +23,7 @@ function CursosTabla({ courses, handleEdit, handleDelete }) {
           ) : (
             courses.map((course) => (
               <tr key={course.id}>
-                <td>{course.id}</td>
+                <td>{course.codigo}</td>
                 <td>{course.nombre}</td>
                 <td>{course.creditos}</td>
                 <td>
