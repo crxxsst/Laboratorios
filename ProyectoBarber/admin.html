@@ -22,7 +22,7 @@
 
     <header>
         <h1>Panel de Administración</h1>
-        <p>Agrega, edita y elimina barberos, tipos de cortes, servicios y horarios</p>
+        <p>Agrega, edita y elimina barberos, tipos de cortes, servicios, horarios y citas</p>
     </header>
 
     <main>
@@ -32,6 +32,7 @@
             <a href="#categorias">Tipos de cortes</a>
             <a href="#servicios">Servicios</a>
             <a href="#horarios">Horarios</a>
+            <a href="#citas">Citas</a>
         </div>
 
         <!-- ========== BARBEROS ========== -->
@@ -164,7 +165,30 @@
         <!-- ========== HORARIOS ========== -->
         <section class="panel" id="horarios">
             <div class="contenedor">
-                <h2>Agregar horario</h2>
+                <h2>Horario semanal</h2>
+                <form id="form-semana">
+                    <label for="hs-barbero">Barbero:</label>
+                    <select id="hs-barbero" required>
+                        <option value="">Selecciona un barbero</option>
+                    </select>
+                    <div class="atajos">
+                        <button type="button" class="mini" id="hs-lv">Lunes a viernes 9:00–18:00</button>
+                        <button type="button" class="mini" id="hs-lsab">Lunes a sábado 9:00–18:00</button>
+                        <button type="button" class="mini secundario" id="hs-limpiar">Limpiar</button>
+                    </div>
+                    <div class="tabla-scroll">
+                        <table class="semana">
+                            <thead><tr><th>Trabaja</th><th>Día</th><th>Desde</th><th>Hasta</th><th>Desde (2.º turno)</th><th>Hasta (2.º turno)</th></tr></thead>
+                            <tbody id="hs-filas"></tbody>
+                        </table>
+                    </div>
+                    <small class="ayuda">El 2.º turno es opcional (por ejemplo, para dejar libre la hora de almuerzo). Al guardar se reemplaza todo el horario actual de este barbero.</small>
+                    <button type="submit">Guardar horario semanal</button>
+                    <p class="estado" role="status" id="hs-estado"></p>
+                </form>
+            </div>
+            <div class="contenedor">
+                <h2>Agregar horario de un solo día</h2>
                 <form class="form-admin" data-tipo="horario">
                     <div class="form-grid">
                         <div class="completo">
@@ -213,6 +237,35 @@
             </div>
         </section>
 
+        <!-- ========== CITAS ========== -->
+        <section class="panel" id="citas">
+            <div class="contenedor">
+                <h2>Citas agendadas</h2>
+                <div class="filtros">
+                    <div>
+                        <label for="f-estado">Estado:</label>
+                        <select id="f-estado">
+                            <option value="">Todos</option>
+                            <option value="pendiente">Pendiente</option>
+                            <option value="confirmada">Confirmada</option>
+                            <option value="completada">Completada</option>
+                            <option value="cancelada">Cancelada</option>
+                        </select>
+                    </div>
+                    <label class="check"><input type="checkbox" id="f-futuras" checked> Solo de hoy en adelante</label>
+                </div>
+                <p class="estado" role="status" id="ci-estado"></p>
+                <div class="tabla-scroll">
+                    <table>
+                        <thead><tr><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Barbero</th><th>Servicio</th><th>Pago</th><th>Estado</th><th>Acciones</th></tr></thead>
+                        <tbody id="t-citas">
+                            <tr><td colspan="8" class="vacio">Cargando…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <footer>
@@ -221,8 +274,7 @@
         </div>
     </footer>
 
-
-    <script type="module">
+        <script type="module">
         import { supabase, el, colones, nombreCompleto } from "./js/api.js";
 
         // 1) Guardia de sesión (la protección REAL de los datos son las políticas RLS)
@@ -236,7 +288,7 @@
             location.href = "index.html";
         });
 
-        // ---------- utilidades ----------
+        // utilidades
         const $ = (id) => document.getElementById(id);
         const val = (id) => $(id).value.trim();
         const poner = (id, v) => { $(id).value = v ?? ""; };
@@ -283,7 +335,7 @@
             return supabase.storage.from("imagenes").getPublicUrl(ruta).data.publicUrl;
         }
 
-        // ---------- configuración por tipo ----------
+        // configuracion de cada tipo
         const cfg = {
             barbero: {
                 tabla: "barbero", pk: "id_barbero", toggle: true,
@@ -333,7 +385,7 @@
             }
         };
 
-        // ---------- modo edición ----------
+        // esirve para editar datos
         function salirEdicion(tipo) {
             const f = formDe(tipo);
             delete f.dataset.editId;
@@ -384,12 +436,13 @@
             return el("div", { class: "acciones" }, ...bs);
         }
 
-        // ---------- cargas ----------
+        // cargar datos en supa
         async function cargarBarberos() {
             const { data, error } = await supabase.from("barbero").select("*").order("nombre");
             if (error) return console.error(error);
             llenarTabla("t-barberos", data.map((b) => [miniatura(b.imagen), nombreCompleto(b), b.especialidad, b.telefono, estadoTxt(b), acciones("barbero", b)]), 6);
             opciones($("h-barbero"), "Selecciona un barbero", data, "id_barbero", nombreCompleto);
+            opciones($("hs-barbero"), "Selecciona un barbero", data, "id_barbero", nombreCompleto);
         }
         async function cargarCategorias() {
             const { data, error } = await supabase.from("categoria").select("*").order("nombre");
@@ -409,7 +462,7 @@
         }
         const recargar = { barbero: cargarBarberos, categoria: cargarCategorias, servicio: cargarServicios, horario: cargarHorarios };
 
-        // ---------- guardar (crear o actualizar) ----------
+        // guarda o actualiza datos de cada tipo
         document.querySelectorAll(".form-admin").forEach((form) => {
             const tipo = form.dataset.tipo, c = cfg[tipo];
             const boton = form.querySelector("button[type=submit]");
@@ -439,7 +492,125 @@
             });
         });
 
-        await Promise.all([cargarBarberos(), cargarCategorias(), cargarServicios(), cargarHorarios()]);
+        // horario semanal
+        const ORDEN_DIAS = [1, 2, 3, 4, 5, 6, 0]; // se muestra de lunes a domingo
+        const filasSemana = ORDEN_DIAS.map((d) => {
+            const mk = (def) => { const i = el("input", { type: "time" }); i.value = def; return i; };
+            const chk = el("input", { type: "checkbox", "aria-label": "Trabaja el " + DIAS[d] });
+            const f = { dia: d, chk, a1: mk(""), b1: mk(""), a2: mk(""), b2: mk("") };
+            chk.addEventListener("change", () => {
+                if (chk.checked && !f.a1.value) { f.a1.value = "09:00"; f.b1.value = "18:00"; }
+            });
+            $("hs-filas").append(el("tr", {}, el("td", {}, chk), el("td", { class: "dia", text: DIAS[d] }),
+                el("td", {}, f.a1), el("td", {}, f.b1), el("td", {}, f.a2), el("td", {}, f.b2)));
+            return f;
+        });
+        function ponerSemana(horarios) {
+            for (const f of filasSemana) {
+                const bloques = horarios.filter((h) => h.dia_semana === f.dia).sort((x, y) => x.hora_inicio.localeCompare(y.hora_inicio));
+                f.chk.checked = bloques.length > 0;
+                f.a1.value = bloques[0] ? hhmm(bloques[0].hora_inicio) : ""; f.b1.value = bloques[0] ? hhmm(bloques[0].hora_fin) : "";
+                f.a2.value = bloques[1] ? hhmm(bloques[1].hora_inicio) : ""; f.b2.value = bloques[1] ? hhmm(bloques[1].hora_fin) : "";
+            }
+        }
+        function atajo(dias) {
+            for (const f of filasSemana) {
+                const on = dias.includes(f.dia);
+                f.chk.checked = on;
+                f.a1.value = on ? "09:00" : ""; f.b1.value = on ? "18:00" : ""; f.a2.value = ""; f.b2.value = "";
+            }
+        }
+        function estadoSemana(texto, error = false) { const e = $("hs-estado"); e.className = "estado" + (error ? " error" : ""); e.textContent = texto; }
+        $("hs-lv").addEventListener("click", () => atajo([1, 2, 3, 4, 5]));
+        $("hs-lsab").addEventListener("click", () => atajo([1, 2, 3, 4, 5, 6]));
+        $("hs-limpiar").addEventListener("click", () => atajo([]));
+        $("hs-barbero").addEventListener("change", async () => {
+            estadoSemana("");
+            if (!$("hs-barbero").value) { atajo([]); return; }
+            const { data, error } = await supabase.from("horario").select("*").eq("id_barbero", Number($("hs-barbero").value));
+            if (error) { estadoSemana("No se pudo cargar el horario actual.", true); return; }
+            ponerSemana(data);
+            const maxPorDia = Math.max(0, ...ORDEN_DIAS.map((d) => data.filter((h) => h.dia_semana === d).length));
+            if (maxPorDia > 2) estadoSemana("Aviso: algún día tiene más de 2 bloques; al guardar se reemplazarán por los 2 turnos de la tabla.", true);
+        });
+        $("form-semana").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const barbero = Number($("hs-barbero").value);
+            const nuevos = [];
+            try {
+                for (const f of filasSemana) {
+                    if (!f.chk.checked) continue;
+                    const turnos = [[f.a1.value, f.b1.value], [f.a2.value, f.b2.value]].filter(([a, b]) => a || b);
+                    if (!turnos.length) throw new Error(`${DIAS[f.dia]}: indica la hora de inicio y fin.`);
+                    for (const [a, b] of turnos) {
+                        if (!a || !b) throw new Error(`${DIAS[f.dia]}: completa "desde" y "hasta".`);
+                        if (b <= a) throw new Error(`${DIAS[f.dia]}: la hora de fin debe ser posterior a la de inicio.`);
+                        nuevos.push({ id_barbero: barbero, dia_semana: f.dia, hora_inicio: a, hora_fin: b });
+                    }
+                    if (turnos.length === 2 && turnos[1][0] < turnos[0][1] && turnos[0][0] < turnos[1][1])
+                        throw new Error(`${DIAS[f.dia]}: los dos turnos se solapan.`);
+                }
+            } catch (err) { estadoSemana(err.message, true); return; }
+            if (!nuevos.length && !confirm("No marcaste ningún día: el barbero quedará sin horario. ¿Continuar?")) return;
+            if (!confirm("Esto reemplaza todo el horario actual del barbero seleccionado. ¿Continuar?")) return;
+
+            estadoSemana("Guardando…");
+            // Primero se insertan los nuevos y luego se borran los viejos: si algo falla no se pierde el horario anterior
+            const { data: viejos, error: e0 } = await supabase.from("horario").select("id_horario").eq("id_barbero", barbero);
+            if (e0) { console.error(e0); estadoSemana("No se pudo leer el horario actual.", true); return; }
+            if (nuevos.length) {
+                const { error: e1 } = await supabase.from("horario").insert(nuevos);
+                if (e1) { console.error(e1); estadoSemana("No se pudo guardar el horario.", true); return; }
+            }
+            if (viejos.length) {
+                const { error: e2 } = await supabase.from("horario").delete().in("id_horario", viejos.map((h) => h.id_horario));
+                if (e2) { console.error(e2); estadoSemana("Se guardó el nuevo horario, pero no se pudo borrar el anterior: revisa la tabla de abajo.", true); await cargarHorarios(); return; }
+            }
+            estadoSemana("Horario semanal guardado.");
+            await cargarHorarios();
+        });
+
+        // citas
+        const ESTADOS_CITA = ["pendiente", "confirmada", "completada", "cancelada"];
+        const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+        function estadoCita(texto, error = false) { const e = $("ci-estado"); e.className = "estado" + (error ? " error" : ""); e.textContent = texto; }
+        const celda = (principal, ...extra) => el("div", { class: "celda" }, principal, ...extra.filter(Boolean).map((t) => el("small", { text: t })));
+        async function cargarCitas() {
+            let q = supabase.from("cita")
+                .select("*, cliente(nombre, telefono, correo), barbero(nombre, apellidos), servicio(nombre, precio)")
+                .order("fecha", { ascending: true }).order("hora", { ascending: true });
+            if ($("f-estado").value) q = q.eq("estado", $("f-estado").value);
+            if ($("f-futuras").checked) q = q.gte("fecha", hoyISO());
+            const { data, error } = await q;
+            if (error) { console.error(error); estadoCita("No se pudieron cargar las citas.", true); return; }
+            llenarTabla("t-citas", data.map((c) => {
+                const sel = el("select", { "aria-label": "Estado de la cita" }, ...ESTADOS_CITA.map((x) => new Option(x[0].toUpperCase() + x.slice(1), x)));
+                sel.value = c.estado;
+                sel.addEventListener("change", async () => {
+                    const { data: r, error: er } = await supabase.from("cita").update({ estado: sel.value }).eq("id_cita", c.id_cita).select();
+                    if (er || !r.length) { estadoCita("No se pudo cambiar el estado.", true); await cargarCitas(); return; }
+                    estadoCita("Estado actualizado.");
+                });
+                return [
+                    c.fecha, hhmm(c.hora),
+                    celda(c.cliente?.nombre ?? "—", c.cliente?.telefono, c.cliente?.correo, c.observaciones && "Obs: " + c.observaciones),
+                    c.barbero ? nombreCompleto(c.barbero) : "—",
+                    celda(c.servicio?.nombre ?? "—", c.servicio ? colones(c.servicio.precio) : ""),
+                    celda(c.metodo_pago, c.referencia_pago && "Comprobante: " + c.referencia_pago),
+                    sel,
+                    boton("Eliminar", async () => {
+                        if (!confirm("¿Eliminar esta cita? Mejor usa el estado «Cancelada» para conservar el historial.")) return;
+                        const { data: r, error: er } = await supabase.from("cita").delete().eq("id_cita", c.id_cita).select();
+                        if (er || !r.length) { estadoCita("No se pudo eliminar la cita.", true); return; }
+                        estadoCita("Cita eliminada."); await cargarCitas();
+                    }, "secundario")
+                ];
+            }), 8);
+        }
+        $("f-estado").addEventListener("change", cargarCitas);
+        $("f-futuras").addEventListener("change", cargarCitas);
+
+        await Promise.all([cargarBarberos(), cargarCategorias(), cargarServicios(), cargarHorarios(), cargarCitas()]);
     </script>
 </body>
 </html>

@@ -1,4 +1,3 @@
-// Utilidades compartidas por las páginas públicas y el panel de administración
 import { supabase } from "../supabase.js";
 export { supabase };
 
@@ -9,7 +8,7 @@ export const params = new URLSearchParams(location.search);
 export const barberoId = num(params.get("barbero"));
 export const servicioId = num(params.get("servicio"));
 
-// Construye una URL conservando barbero/servicio elegidos
+// al seleccionar barbero y servicio se gauradn al navegat en otras paginas
 export function conSeleccion(url, extra = {}) {
   const p = new URLSearchParams();
   if (barberoId) p.set("barbero", barberoId);
@@ -19,10 +18,13 @@ export function conSeleccion(url, extra = {}) {
   return q ? `${url}?${q}` : url;
 }
 
+// datos para recibir sinpes
+export const SINPE = { numero: "8888-8888", nombre: "Barber Shop" };
+
 export const colones = (n) => "₡" + String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 export const nombreCompleto = (b) => [b.nombre, b.apellidos].filter(Boolean).join(" ");
 
-// Crea elementos sin usar innerHTML (evita inyección de código desde la base de datos)
+//crea elemetos html mas facil
 export function el(tag, props = {}, ...hijos) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
@@ -37,7 +39,7 @@ export function el(tag, props = {}, ...hijos) {
 const SVG_BARBERO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
 const SVG_CORTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>';
 
-// Foto (si hay URL) o ícono de reemplazo. tipo: "barbero" | "corte"
+//garda una foto, si no hay crea u n svg como icino
 export function foto(url, tipo, alt) {
   const clase = tipo === "barbero" ? "foto-barbero" : "foto-corte";
   if (url) return el("img", { src: url, class: clase, alt, loading: "lazy" });

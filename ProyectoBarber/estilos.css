@@ -506,3 +506,19 @@ button.mini { margin: 0; padding: 5px 10px; font-size: 13px; }
 
 /* El atributo hidden debe ganar siempre sobre cualquier display definido arriba */
 [hidden] { display: none !important; }
+
+/* ---------- Pago por SINPE Móvil ---------- */
+.aviso-pago { margin-top: 14px; padding: 14px 16px; background: var(--superficie-2); border: 1px solid var(--azul); border-left-width: 4px; border-radius: 8px; }
+.aviso-pago label { margin-top: 12px; }
+
+/* ---------- Admin: horario semanal y citas ---------- */
+.semana td { vertical-align: middle; padding: 8px; }
+.semana input[type="time"] { padding: 8px; }
+.semana input[type="checkbox"] { width: 20px; height: 20px; }
+.semana .dia { font-weight: bold; white-space: nowrap; }
+.atajos { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.filtros { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin-bottom: 14px; }
+.filtros label { margin: 0 0 6px; }
+.filtros .check { display: flex; align-items: center; gap: 8px; }
+.filtros .check input { width: 18px; height: 18px; }
+.celda small { display: block; color: var(--suave); }

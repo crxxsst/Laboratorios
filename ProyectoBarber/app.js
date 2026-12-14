@@ -1,12 +1,3 @@
-/* =====================================================================
-   BARBER SHOP - app.js  (TODO el sistema en un solo archivo)
-   Secciones:
-     0. Configuración y conexión        4. Admin: Horarios
-     1. Utilidades                      5. Admin: Citas
-     2. Admin: Barberos                 6. Páginas públicas
-     3. Admin: Tipos de corte/Servicios 7. Agendar cita
-                                        8. Login / sesión de administrador
-   ===================================================================== */
 (() => {
   'use strict';
 
@@ -82,20 +73,18 @@
     return db.storage.from(BUCKET).getPublicUrl(ruta).data.publicUrl;
   }
 
-  // Maneja un botón "submit" para evitar doble clic mientras se guarda
+  // ecita un doble clic en el boton de sumit mienstras carga
   async function conBoton(form, fn) {
     const btn = form.querySelector('button[type="submit"]');
     if (btn) btn.disabled = true;
     try { await fn(); } finally { if (btn) btn.disabled = false; }
   }
 
-  // Íconos de relleno cuando no hay foto
+  // iconos de relleno cuando no  se agrgar foto
   const ICONO_PERSONA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
   const ICONO_TIJERA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>';
 
-  /* ---------------------------------------------------------------
-     ACCESO A DATOS (una sola vez, se reutiliza en todo el sistema)
-     --------------------------------------------------------------- */
+  //acceso a datos de la base de datos
   const Barberos = {
     listar: ({ soloActivos = false } = {}) => {
       let c = db.from(T.barbero.tabla).select('*').order(T.barbero.id);
@@ -137,7 +126,7 @@
     listar: () => q(db.from(T.cita.tabla).select('*').order('fecha', { ascending: false }).order('hora', { ascending: false })),
     estado: (id, estado) => q(db.from(T.cita.tabla).update({ estado }).eq(T.cita.id, id)),
     eliminar: (id) => q(db.from(T.cita.tabla).delete().eq(T.cita.id, id)),
-    // Funciones SQL (ver setup.sql): permiten agendar sin exponer datos de otros clientes
+    // funciones de datos alamcenados en la base de datos
     horasOcupadas: (idBarbero, fecha) => q(db.rpc('horas_ocupadas', { p_barbero: idBarbero, p_fecha: fecha })),
     agendar: (p) => q(db.rpc('crear_cita', p)),
   };
@@ -148,9 +137,7 @@
     crear: (d) => q(db.from(T.pago.tabla).insert(d)),
   };
 
-  /* ---------------------------------------------------------------
-     2. ADMIN: BARBEROS
-     --------------------------------------------------------------- */
+  //admin bareberos
   function initAdminBarberos() {
     const form = $('#form-barbero'), tbody = $('#tabla-barberos');
     if (!form || !tbody) return;
@@ -216,9 +203,7 @@
     sel.value = actual;
   }
 
-  /* ---------------------------------------------------------------
-     3. ADMIN: TIPOS DE CORTE Y SERVICIOS
-     --------------------------------------------------------------- */
+  //admin categorias
   function llenarSelectCategorias(lista) {
     const sel = $('#s-categoria');
     if (!sel) return;
@@ -320,9 +305,7 @@
     pintar();
   }
 
-  /* ---------------------------------------------------------------
-     4. ADMIN: HORARIOS   (dia_semana: 0=Domingo ... 6=Sábado)
-     --------------------------------------------------------------- */
+ //admin horarios
   function initAdminHorarios() {
     const form = $('#form-horario'), tbody = $('#tabla-horarios');
     if (!form || !tbody) return;
@@ -372,9 +355,7 @@
     pintar();
   }
 
-  /* ---------------------------------------------------------------
-     5. ADMIN: CITAS
-     --------------------------------------------------------------- */
+ //admin citas
   function initAdminCitas() {
     const tbody = $('#tabla-citas');
     if (!tbody) return;
@@ -435,11 +416,9 @@
     pintar();
   }
 
-  /* ---------------------------------------------------------------
-     6. PÁGINAS PÚBLICAS
-     --------------------------------------------------------------- */
+//paginas sin registrar
 
-  // index.html: el "registro" guarda los datos en el navegador y se usan al agendar
+  
   function initRegistroCliente() {
     const form = $('#form-cliente');
     if (!form) return;
@@ -521,9 +500,7 @@
     } catch (e) { cont.innerHTML = `<p>Error al cargar: ${esc(e.message)}</p>`; }
   }
 
-  /* ---------------------------------------------------------------
-     7. AGENDAR CITA  (citas.html)
-     --------------------------------------------------------------- */
+// citas.html
   async function initAgendar() {
     const form = $('#form-cita');
     if (!form) return;
@@ -558,7 +535,7 @@
         : '<p>Selecciona un servicio para ver el total.</p>';
     }
 
-    // Calcula las horas libres: horario del barbero ese día, menos citas ya tomadas
+    // carga unucamente las horas donde no hay citas programadas y que no sean pasadas
     async function cargarHoras() {
       const s = servicioActual();
       selH.innerHTML = '<option value="">Selecciona una hora</option>';
@@ -616,9 +593,7 @@
     });
   }
 
-  /* ---------------------------------------------------------------
-     8. LOGIN Y SESIÓN DE ADMINISTRADOR (Supabase Auth + tabla administradores)
-     --------------------------------------------------------------- */
+ // login de admin con el auth de supabase y verificación de que sea admin
   async function esAdmin() {
     const { data: { session } } = await db.auth.getSession();
     if (!session) return false;
@@ -662,9 +637,7 @@
     initAdminCitas();
   }
 
-  /* ---------------------------------------------------------------
-     ARRANQUE: cada página activa solo lo que le corresponde
-     --------------------------------------------------------------- */
+//evita que las paginas ejecuten codigo de otras paginas
   document.addEventListener('DOMContentLoaded', () => {
     initRegistroCliente();
     initPublicoBarberos();

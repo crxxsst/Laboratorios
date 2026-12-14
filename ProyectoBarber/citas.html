@@ -47,10 +47,20 @@
             </select>
 
             <label for="pago">Método de pago previsto:</label>
+           <label for="pago">Método de pago:</label>
             <select id="pago">
-                <option>Efectivo</option>
-                <option>Tarjeta</option>
+                <option value="Efectivo">Efectivo</option>
+                <option value="Tarjeta">Tarjeta</option>
+                <option value="SINPE Móvil">SINPE Móvil</option>
             </select>
+
+            <div id="sinpe" class="aviso-pago" hidden>
+                <p>Haz tu SINPE Móvil al <strong id="sinpe-numero"></strong> a nombre de <strong id="sinpe-nombre"></strong>
+                por <strong id="sinpe-monto"></strong>.</p>
+                <label for="sinpe-ref">Número de comprobante (opcional):</label>
+                <input type="text" id="sinpe-ref" maxlength="40" inputmode="numeric" placeholder="Ej: 2026121300123">
+                <small class="ayuda">Si aún no has pagado, puedes hacerlo antes de tu cita y mostrar el comprobante en el local.</small>
+            </div>
 
             <label for="obs">Observaciones (opcional):</label>
             <textarea id="obs" maxlength="300"></textarea>
@@ -68,7 +78,7 @@
         </div>
     </footer>
     <script type="module">
-        import { supabase, colones, nombreCompleto, barberoId, servicioId, conSeleccion, getCliente } from "./js/api.js";
+        import { supabase, colones, nombreCompleto, barberoId, servicioId, conSeleccion, getCliente, SINPE } from "./js/api.js";
 
         const $ = (id) => document.getElementById(id);
         $("c-cancelar").href = conSeleccion("servicios.html");
@@ -85,6 +95,10 @@
         $("c-barbero").textContent = barbero ? nombreCompleto(barbero) : "— sin elegir —";
         $("c-servicio").textContent = servicio ? servicio.nombre : "— sin elegir —";
         $("c-total").textContent = servicio ? colones(servicio.precio) : "—";
+        $("sinpe-numero").textContent = SINPE.numero;
+        $("sinpe-nombre").textContent = SINPE.nombre;
+        $("sinpe-monto").textContent = servicio ? colones(servicio.precio) : "—";
+        $("pago").addEventListener("change", () => { $("sinpe").hidden = $("pago").value !== "SINPE Móvil"; }); 
         $("c-falta").hidden = !!(barbero && servicio);
         $("c-sin-cliente").hidden = !!cliente;
         const puedeReservar = !!(barbero && servicio && cliente);
@@ -116,14 +130,15 @@
             ]);
             if (h.error || o.error) { sel.replaceChildren(new Option("Error al cargar horas", "")); return; }
 
-            const ocupadas = new Set((o.data ?? []).map((r) => r.hora.slice(0, 5)));
+            const bloques = (o.data ?? []).map((r) => [aMin(r.hora.slice(0, 5)), aMin(r.hora.slice(0, 5)) + (r.duracion_minutos || 30)]);
             const ahora = fecha === aISO(new Date()) ? new Date().getHours() * 60 + new Date().getMinutes() : -1;
             const paso = servicio.duracion_minutos;
             const horas = [];
             for (const r of h.data) {
                 for (let t = aMin(r.hora_inicio); t + paso <= aMin(r.hora_fin); t += paso) {
                     const hh = aHHMM(t);
-                    if (!ocupadas.has(hh) && t > ahora && !horas.includes(hh)) horas.push(hh);
+                    const choca = bloques.some(([a, b]) => t < b && t + paso > a);
+                    if (!choca && t > ahora && !horas.includes(hh)) horas.push(hh);
                 }
             }
             horas.sort();
@@ -146,7 +161,9 @@
                 p_nombre: cliente.nombre, p_correo: cliente.correo, p_telefono: cliente.telefono,
                 p_barbero: barberoId, p_servicio: servicioId,
                 p_fecha: $("fecha").value, p_hora: $("hora").value,
-                p_obs: $("obs").value.trim() || null
+                p_obs: $("obs").value.trim() || null,
+                p_pago: $("pago").value,
+                p_referencia: $("pago").value === "SINPE Móvil" ? ($("sinpe-ref").value.trim() || null) : null
             });
 
             if (error) {
