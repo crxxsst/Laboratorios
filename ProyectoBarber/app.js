@@ -1,9 +1,6 @@
 (() => {
   'use strict';
 
-  /* ---------------------------------------------------------------
-     0. CONFIGURACIÓN
-     --------------------------------------------------------------- */
   const SUPABASE_URL = 'https://pukiyygdtrjzoutibbpx.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_1Sh6-RnxqnXpWRobp8bk8w_FjDfzsS1';
   const BUCKET = 'imagenes';          // bucket público de Storage para las fotos
@@ -25,9 +22,7 @@
   if (!window.supabase) { console.error('Falta cargar supabase-js antes de app.js'); return; }
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  /* ---------------------------------------------------------------
-     1. UTILIDADES
-     --------------------------------------------------------------- */
+ //Utilidades 
   const $  = (s, r = document) => r.querySelector(s);
   const val = (id) => ($('#' + id)?.value ?? '').trim();
   const params = new URLSearchParams(location.search);

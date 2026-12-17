@@ -8,7 +8,7 @@ export const params = new URLSearchParams(location.search);
 export const barberoId = num(params.get("barbero"));
 export const servicioId = num(params.get("servicio"));
 
-// al seleccionar barbero y servicio se gauradn al navegat en otras paginas
+// al seleccionar barbero y servicio se guardan al navegar en otras paginas
 export function conSeleccion(url, extra = {}) {
   const p = new URLSearchParams();
   if (barberoId) p.set("barbero", barberoId);
